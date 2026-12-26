@@ -116,7 +116,11 @@ private struct StandardFeedbackModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background {
-                WindowReader { window in feedback?.window = window }.id(feedback == nil)
+                WindowReader { window in
+                    // The reader this one replaces leaves the window last: its nil says nothing.
+                    if let window { feedback?.window = window }
+                }
+                .id(feedback == nil)
             }
             .overlay(alignment: .bottom) {
                 if let toast = feedback?.toast {

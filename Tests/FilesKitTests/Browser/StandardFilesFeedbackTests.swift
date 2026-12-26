@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import AppKit
+import SwiftUI
 import Testing
 
 @testable import FilesKit
@@ -49,6 +50,30 @@ struct StandardFilesFeedbackTests {
     @Test func withoutAWindowNothingIsAskedOrDone() async {
         #expect(await feedback.ask(FilesConfirmation(title: "", confirmLabel: "")) == false)
         #expect(await feedback.ask(FilesPrompt(title: "", label: "", confirmLabel: "")) == nil)
+    }
+
+    /// Not on screen, so the test takes no focus.
+    private static func hiddenWindow() -> NSWindow {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 700, height: 400), styleMask: [.titled], backing: .buffered,
+            defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        return window
+    }
+
+    /// Without its window the browser would ask nothing, and Rename would do nothing.
+    @Test func aBrowserInAWindowKnowsIt() async throws {
+        let model = TestModel.over(ListingOnlyProvider())
+        let window = Self.hiddenWindow()
+        let content = NSHostingController(rootView: FilesBrowser(model: model))
+        content.sceneBridgingOptions = [.all]
+        window.contentViewController = content
+        window.layoutIfNeeded()
+        // Long enough for the views to settle: the window was forgotten again after a moment.
+        try await Task.sleep(for: .milliseconds(300))
+        let standard = try #require(model.standardFeedback as? StandardFilesFeedback)
+        #expect(standard.window === window)
     }
 
     @Test func theAppsOwnFeedbackComesFirst() throws {
