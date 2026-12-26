@@ -472,4 +472,19 @@ struct FilesModelLoadingTests {
         #expect(model.columnListings[""]?.map(\.name) == ["root.txt"])
         #expect(model.columnListings["a"] == nil)
     }
+
+    @Test func loadingLastsUntilTheLastReloadEnds() async {
+        let provider = SlowProvider(["": ["root.txt"]])
+        let model = TestModel.over(provider)
+        async let first: Void = model.reload()
+        async let second: Void = model.reload()
+        await provider.finishOne("")
+        while model.items.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        // The first reload is over soon after its rows are in.
+        try? await Task.sleep(for: .milliseconds(20))
+        #expect(model.isLoading)
+        await provider.finishOne("")
+        _ = await (first, second)
+        #expect(!model.isLoading)
+    }
 }

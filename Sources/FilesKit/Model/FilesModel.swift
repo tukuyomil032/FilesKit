@@ -241,6 +241,8 @@ public final class FilesModel {
     @ObservationIgnored private var isOpeningFolder = false
     /// The folder `items` lists; nil before the first listing and after a failed one.
     @ObservationIgnored private var itemsPath: [String]?
+    /// Reloads under way; they can overlap.
+    @ObservationIgnored private var reloads = 0
 
     /// A column's rows: hidden files as set, folders first, then by name.
     func columnRows(_ rows: [FileEntry]) -> [FileEntry] {
@@ -295,8 +297,12 @@ public final class FilesModel {
     /// Lists the folder. Folder sizes are measured afterwards in the background,
     /// so actions never wait for them.
     public func reload() async {
+        reloads += 1
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            reloads -= 1
+            isLoading = reloads > 0
+        }
         let listedPath = path
         do {
             let rows = try await provider.list(listedPath.joined(separator: "/"))
