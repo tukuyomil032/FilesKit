@@ -103,6 +103,10 @@ FilesKit uses these while the browser is on screen, so leave them free in your o
 
 ⌘1–⌘4 views · ⌘F search · ⌘[ ⌘] ⌘↑ back, forward and up · ⌘I Get Info · ⌘Y Quick Look · ⌘D duplicate · ⌘⌫ Trash · ⌘R refresh · ⌥⌘C copy path · ⌥⌘V move here · ⌃⌘N new folder with selection · ⇧⌘. hidden files
 
+## Documentation
+
+Guides with a picture of every example, the API reference, common mistakes, and rules for AI agents are in [`docs/`](docs/README.md). Start with [Getting started](docs/getting-started.md).
+
 ## Requirements
 
 - macOS 15 or later. The Liquid Glass look needs macOS 26; macOS 15 uses a material look.
