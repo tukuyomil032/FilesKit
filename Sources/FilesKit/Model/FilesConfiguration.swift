@@ -14,10 +14,12 @@ public struct FilesConfiguration {
     public var rootSymbol: String
     /// What messages call the root, e.g. "the project folder"; nil uses "the folder".
     public var rootName: (() -> String)?
+    /// The `UserDefaults` store and key prefix used by this browser.
     public var preferences: FilesPreferences
     /// The language to show, "en" or "ja". Read each time text is looked up, so
     /// reading observable state here makes views follow it.
     public var language: () -> String
+    /// The app's icon overrides, with built-in icons used for nil results.
     public var icons: FilesIconResolver
     /// Kinds the app adds to "group by kind". The first match wins, before the
     /// built-in kinds.
@@ -25,6 +27,8 @@ public struct FilesConfiguration {
     /// Called when the user opens a file. Nil opens it in its default app.
     public var onOpenFile: ((FilesOpenRequest) -> Void)?
 
+    /// Configures the root and optional behavior. Defaults use a folder symbol, standard preferences, system language,
+    /// built-in icons, no extra kinds, and the file's default app.
     public init(
         rootID: String,
         rootTitle: @escaping () -> String,
@@ -60,11 +64,14 @@ public struct FilesConfiguration {
 public struct FilesOpenRequest: Hashable, Sendable {
     /// Relative to the root.
     public var path: String
+    /// The last path component opened by the user.
     public var name: String
+    /// The file's size in bytes when it was opened.
     public var size: UInt64
     /// The line to show, when the file was opened from a place that knows one.
     public var line: Int?
 
+    /// Describes an opened file and, when known, the line to show.
     public init(path: String, name: String, size: UInt64, line: Int? = nil) {
         self.path = path
         self.name = name
@@ -77,7 +84,9 @@ public struct FilesOpenRequest: Hashable, Sendable {
 @MainActor
 public struct FilesKind: Identifiable {
     public nonisolated let id: String
+    /// The localized heading for this kind.
     public var title: () -> String
+    /// Returns whether an entry belongs to this kind.
     public var matches: (FileEntry) -> Bool
 
     /// `id` must differ from the built-in kinds: folder, config, log, java,

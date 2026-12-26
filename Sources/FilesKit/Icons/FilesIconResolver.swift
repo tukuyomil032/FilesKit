@@ -14,6 +14,7 @@ public struct FilesIconResolver {
     /// built-in choice.
     public var symbol: (_ name: String) -> String?
 
+    /// Creates icon overrides; nil results use FilesKit's built-in choices.
     public init(
         iconName: @escaping (_ name: String, _ isDirectory: Bool) -> String? = { _, _ in nil },
         image: @escaping (_ iconName: String) -> NSImage? = { _ in nil },

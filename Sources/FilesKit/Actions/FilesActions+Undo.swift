@@ -379,6 +379,7 @@ extension FilesModel {
         if undoManager.canUndo { undoManager.undo() }
     }
 
+    /// Reapplies the last undone file action, if any.
     public func redo() {
         if undoManager.canRedo { undoManager.redo() }
     }

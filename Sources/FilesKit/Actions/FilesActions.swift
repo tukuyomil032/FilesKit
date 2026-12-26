@@ -49,6 +49,7 @@ extension FilesModel {
 
     // MARK: Create, rename, duplicate
 
+    /// Prompts for a name and creates a file or folder in the current folder.
     public func create(isDirectory: Bool) async {
         guard let provider = provider as? any WritableFileSystem else { return }
         guard let feedback = messages else { return }
@@ -81,6 +82,7 @@ extension FilesModel {
         }
     }
 
+    /// Prompts for a new name and renames the entry in the current folder.
     public func rename(_ name: String) async {
         guard let provider = provider as? any WritableFileSystem else { return }
         guard let feedback = messages else { return }
@@ -122,6 +124,7 @@ extension FilesModel {
         }
     }
 
+    /// Duplicates the named entries in the current folder and selects the copies.
     public func duplicate(_ names: Set<String>) async {
         guard let provider = provider as? any WritableFileSystem else { return }
         let sorted = names.sorted()
@@ -334,6 +337,7 @@ extension FilesModel {
 
     // MARK: Import, Finder and the pasteboard
 
+    /// Opens a file picker and imports the selected files and folders.
     public func importWithPanel() {
         guard canWrite else { return }
         let panel = NSOpenPanel()
@@ -346,6 +350,7 @@ extension FilesModel {
         Task { await importFiles(urls) }
     }
 
+    /// Imports the selected URLs into the current folder.
     public func importFiles(_ urls: [URL]) async {
         guard let provider = provider as? any WritableFileSystem else { return }
         let folder = path
