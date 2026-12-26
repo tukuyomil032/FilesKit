@@ -223,8 +223,9 @@ public final class FilesModel {
             backStack.append(path)
             forwardStack = []
         }
-        // The folder being left stays on screen as a column: keep its rows.
-        columnListings[currentPath] = columnRows(items)
+        // The folder being left stays on screen as a column: keep its rows. Left
+        // before it was listed, `items` is not its rows, and the column loads them.
+        if itemsPath == path { columnListings[currentPath] = columnRows(items) }
         columnListings[newPath.joined(separator: "/")] = nil
         selection = []
         infoTarget = nil
@@ -238,6 +239,8 @@ public final class FilesModel {
     }
 
     @ObservationIgnored private var isOpeningFolder = false
+    /// The folder `items` lists; nil before the first listing and after a failed one.
+    @ObservationIgnored private var itemsPath: [String]?
 
     /// A column's rows: hidden files as set, folders first, then by name.
     func columnRows(_ rows: [FileEntry]) -> [FileEntry] {
@@ -299,6 +302,7 @@ public final class FilesModel {
             let rows = try await provider.list(listedPath.joined(separator: "/"))
             guard listedPath == path else { return }
             items = rows
+            itemsPath = listedPath
             // The root can appear or go away while the app runs.
             let isLocal = (try? provider.localURL("")) != nil
             if hasLocalFiles != isLocal { hasLocalFiles = isLocal }
@@ -311,6 +315,7 @@ public final class FilesModel {
         } catch {
             guard listedPath == path else { return }
             items = []
+            itemsPath = nil
             messages?.show(FilesToast(.error, strings("files.toast.loadFailed")))
             return
         }

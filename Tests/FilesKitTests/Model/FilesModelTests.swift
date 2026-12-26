@@ -411,3 +411,65 @@ struct FilesModelTests {
 private final class OpenRequestRecorder {
     var requests: [FilesOpenRequest] = []
 }
+
+@Suite("FilesModel while folders load")
+@MainActor
+struct FilesModelLoadingTests {
+    /// Lists a folder only once the test lets it.
+    private actor SlowProvider: FileSystemProvider {
+        private var waiting: [String: [CheckedContinuation<Void, Never>]] = [:]
+        /// Listings allowed before they were asked for.
+        private var allowed: [String: Int] = [:]
+        private let folders: [String: [String]]
+
+        init(_ folders: [String: [String]]) { self.folders = folders }
+
+        func list(_ folder: String) async throws -> [FileEntry] {
+            if allowed[folder, default: 0] > 0 {
+                allowed[folder, default: 0] -= 1
+            } else {
+                await withCheckedContinuation { waiting[folder, default: []].append($0) }
+            }
+            return (folders[folder] ?? []).map {
+                FileEntry(name: $0, isDirectory: false, size: 1, modified: .distantPast)
+            }
+        }
+
+        /// Lets one listing end, now or when it comes.
+        func finishOne(_ folder: String) {
+            if waiting[folder]?.isEmpty == false {
+                waiting[folder]?.removeFirst().resume()
+            } else {
+                allowed[folder, default: 0] += 1
+            }
+        }
+
+        func folderSize(_ folder: String) async throws -> FolderSize { FolderSize(bytes: 0, complete: true) }
+
+        nonisolated func localURL(_ path: String) throws -> URL? { nil }
+    }
+
+    @Test func aFolderLeftBeforeItIsListedIsNotKeptAsAnEmptyColumn() async {
+        let provider = SlowProvider(["": ["root.txt"]])
+        let model = TestModel.over(provider)
+        model.navigate(to: ["Photos"])
+        #expect(model.columnListings[""] == nil)
+
+        async let column: Void = model.loadColumn([])
+        await provider.finishOne("")
+        await column
+        #expect(model.columnListings[""]?.map(\.name) == ["root.txt"])
+    }
+
+    @Test func theRowsOfOneFolderAreNotKeptAsThoseOfAnother() async {
+        let provider = SlowProvider(["": ["root.txt"]])
+        let model = TestModel.over(provider)
+        async let first: Void = model.reload()
+        await provider.finishOne("")
+        await first
+        model.navigate(to: ["a"])
+        model.navigate(to: ["a", "b"])
+        #expect(model.columnListings[""]?.map(\.name) == ["root.txt"])
+        #expect(model.columnListings["a"] == nil)
+    }
+}
