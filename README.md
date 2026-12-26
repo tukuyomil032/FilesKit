@@ -4,6 +4,8 @@
 
 **A Finder-style file browser for SwiftUI apps on macOS 15+.**
 
+https://github.com/user-attachments/assets/f7167f79-6555-4d33-baa8-a73e6ad51525
+
 [English](README.md) · [日本語](README.ja.md)
 
 FilesKit puts a complete file browser in your window: give it a folder, or your own source of files, and it brings the views, the toolbar, the menus and the file operations.

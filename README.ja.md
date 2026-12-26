@@ -4,6 +4,8 @@
 
 **macOS 15以降のSwiftUIアプリ向けの、Finderのようなファイルブラウザ。**
 
+https://github.com/user-attachments/assets/f7167f79-6555-4d33-baa8-a73e6ad51525
+
 [English](README.md) · [日本語](README.ja.md)
 
 FilesKitは、アプリのウィンドウにファイルブラウザを追加するSwift Packageです。フォルダか独自のファイルの取得元を渡すと、表示、ツールバー、メニュー、ファイル操作がまとめて使えます。
