@@ -43,10 +43,6 @@ final class StandardFilesFeedback: FilesFeedback {
         let (alert, field) = alert(for: prompt)
         let response = await withCheckedContinuation { continuation in
             alert.beginSheetModal(for: window) { continuation.resume(returning: $0) }
-            // The field has an editor only once the alert is on screen.
-            if prompt.selectsBaseName {
-                field.currentEditor()?.selectedRange = Self.baseNameRange(of: prompt.defaultValue)
-            }
         }
         guard response == .alertFirstButtonReturn else { return nil }
         return field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -84,7 +80,8 @@ final class StandardFilesFeedback: FilesFeedback {
         let alert = NSAlert()
         alert.messageText = prompt.title
         alert.informativeText = prompt.label
-        let field = NSTextField(string: prompt.defaultValue)
+        let field = prompt.selectsBaseName ? BaseNameField() : NSTextField()
+        field.stringValue = prompt.defaultValue
         field.placeholderString = prompt.placeholder
         field.setAccessibilityLabel(prompt.label)
         field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
@@ -100,6 +97,25 @@ final class StandardFilesFeedback: FilesFeedback {
     nonisolated static func baseNameRange(of name: String) -> NSRange {
         let base = (name as NSString).deletingPathExtension
         return NSRange(location: 0, length: (base as NSString).length)
+    }
+}
+
+/// Selects the name without its extension each time it gets the focus. The system
+/// can focus the field again after the alert is up, which selects everything.
+private final class BaseNameField: NSTextField {
+    override func becomeFirstResponder() -> Bool {
+        guard super.becomeFirstResponder() else { return false }
+        selectBaseName()
+        return true
+    }
+
+    override func selectText(_ sender: Any?) {
+        super.selectText(sender)
+        selectBaseName()
+    }
+
+    private func selectBaseName() {
+        currentEditor()?.selectedRange = StandardFilesFeedback.baseNameRange(of: stringValue)
     }
 }
 
