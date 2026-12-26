@@ -72,26 +72,19 @@ struct StandardFilesFeedbackTests {
         #expect(await answer.value == (response == .alertFirstButtonReturn ? "b.yml" : nil))
     }
 
-    /// The system can give the field its focus after the sheet is up.
-    @Test func thePromptKeepsItsSelectionWhenTheFieldGetsTheFocusAgain() async throws {
-        let window = Self.hiddenWindow()
-        feedback.window = window
-        let answer = Task {
-            await feedback.ask(
-                FilesPrompt(
-                    title: "Rename", label: "Name", defaultValue: "a.yml", confirmLabel: "Rename",
-                    selectsBaseName: true))
+    /// The system can give the field its focus after the alert is up.
+    @Test func thePromptKeepsItsSelectionWhenTheFieldGetsTheFocusAgain() {
+        let (alert, field) = feedback.alert(
+            for: FilesPrompt(
+                title: "Rename", label: "Name", defaultValue: "a.yml", confirmLabel: "Rename", selectsBaseName: true))
+        alert.layout()
+        for _ in 0..<2 {
+            alert.window.makeFirstResponder(nil)
+            #expect(alert.window.makeFirstResponder(field))
+            #expect(field.currentEditor()?.selectedRange == NSRange(location: 0, length: 1))
         }
-        while window.attachedSheet == nil { try await Task.sleep(for: .milliseconds(10)) }
-        let sheet = try #require(window.attachedSheet)
-        let field = try #require((sheet.firstResponder as? NSTextView)?.delegate as? NSTextField)
-        sheet.makeFirstResponder(nil)
-        sheet.makeFirstResponder(field)
-        #expect(field.currentEditor()?.selectedRange == NSRange(location: 0, length: 1))
         field.selectText(nil)
         #expect(field.currentEditor()?.selectedRange == NSRange(location: 0, length: 1))
-        window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
-        #expect(await answer.value == nil)
     }
 
     /// Not on screen, so the test takes no focus.
