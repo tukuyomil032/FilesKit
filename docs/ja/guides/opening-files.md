@@ -56,14 +56,15 @@ struct EditorWindow: View {
 - `path`はルートからの相対パスです。`size`を使うと、大きすぎるファイルを読む前に断れます。
 - `line`は、自分のコードが`model.open(_:atLine:)`で開いたときだけ入ります。検索結果の一覧から開くときなどに使います。
 
-一部のファイルだけを開くときは、残りを自分で既定のアプリに渡します。
+上のエディターは、画像などUTF-8のテキストでないファイルを開くと空のままです。そうしたファイルは、自分で既定のアプリに渡します。
 
 ```swift
 onOpenFile: { request in
-    if request.name.hasSuffix(".md") {
+    let url = folder.appending(path: request.path)
+    if (try? String(contentsOf: url, encoding: .utf8)) != nil {
         editor.open(request, in: folder)
     } else {
-        NSWorkspace.shared.open(folder.appending(path: request.path))
+        NSWorkspace.shared.open(url)
     }
 }
 ```

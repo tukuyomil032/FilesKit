@@ -34,6 +34,8 @@ targets: [
 
 A package that builds an app also needs `platforms: [.macOS(.v15)]`.
 
+The first build also downloads [GlassKit](https://github.com/tukuyomil032/GlassKit), which FilesKit draws its glass with.
+
 ## Show a folder
 
 ![A folder in list view; the pointer opens the Photos folder and selects a picture](images/start-view.webp)

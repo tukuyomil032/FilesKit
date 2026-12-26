@@ -44,6 +44,7 @@ struct WordCountBrowser: View {
 - The action is in the right-click menu at once. As a button it is in Customize Toolbar, and people decide whether they want it.
 - `isEnabled` gets the selected entries. When it returns `false`, the button is dimmed and the menu leaves the item out. Without it, the action needs at least one entry.
 - `run` gets the same entries. Use `model.relative(_:)` for a path and `provider.localURL(_:)` for the file.
+- Show the result yourself, here with `.alert`. The built-in messages are only for FilesKit's own actions. If your app has its own [`FilesFeedback`](feedback.md#use-your-own-dialogs), call `show(_:)` on it.
 
 ## Let people rearrange the toolbar
 

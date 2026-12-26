@@ -34,6 +34,8 @@ targets: [
 
 アプリを作るパッケージには、`platforms: [.macOS(.v15)]`も必要です。
 
+最初のビルドでは、FilesKitがガラスの描画に使う[GlassKit](https://github.com/tukuyomil032/GlassKit)もダウンロードされます。
+
 ## フォルダを表示する
 
 ![リスト表示のフォルダ。ポインターがPhotosフォルダを開き、写真を選ぶ](../images/start-view.webp)

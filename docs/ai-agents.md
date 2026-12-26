@@ -70,7 +70,7 @@ Check: double-click a text file and a picture. The first opens in the editor, th
 
 ```text
 Add the action <Upload> to the FilesKit browser as in docs/guides/toolbar-and-menus.md of FilesKit.
-It is enabled for <files, not folders>. Show the result with the browser's feedback. Write tests for the function that does the work.
+It is enabled for <files, not folders>. Show the result in an alert. Write tests for the function that does the work.
 ```
 
 Check: the button is in Customize Toolbar and in the right-click menu, and not offered for a folder.

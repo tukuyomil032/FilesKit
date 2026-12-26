@@ -56,14 +56,15 @@ struct EditorWindow: View {
 - `path` is relative to the root. `size` lets you turn down a file that is too big before you read it.
 - `line` is set only when your own code opens a file with `model.open(_:atLine:)`, for example from a list of search results.
 
-For some files only, pass the others on yourself:
+The editor above stays empty for a picture or any other file that is not UTF-8 text. Pass those on to their default app yourself:
 
 ```swift
 onOpenFile: { request in
-    if request.name.hasSuffix(".md") {
+    let url = folder.appending(path: request.path)
+    if (try? String(contentsOf: url, encoding: .utf8)) != nil {
         editor.open(request, in: folder)
     } else {
-        NSWorkspace.shared.open(folder.appending(path: request.path))
+        NSWorkspace.shared.open(url)
     }
 }
 ```
