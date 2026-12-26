@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+app_bundle="$repo_root/.build/FilesKit Playground.app"
+app_contents="$app_bundle/Contents"
+package_version=""
+
+IFS= read -r package_version < "$repo_root/VERSION"
+
+# Release, so the Playground moves as smoothly as an app that ships FilesKit.
+swift build --package-path "$repo_root/Playground" --configuration release
+
+playground_bin_dir="$(swift build --package-path "$repo_root/Playground" --configuration release --show-bin-path)"
+playground_executable="$playground_bin_dir/FilesKitPlayground"
+
+if [[ ! -x "$playground_executable" ]]; then
+    echo "Playground executable was not produced: $playground_executable" >&2
+    exit 1
+fi
+
+rm -rf "$app_bundle"
+mkdir -p "$app_contents/MacOS" "$app_contents/Resources"
+install -m 755 "$playground_executable" "$app_contents/MacOS/FilesKitPlayground"
+
+# The bundles belong in Contents/Resources: at the top of the app they break signing.
+for bundle in FilesKit_FilesKit FilesKitPlayground_FilesKitPlayground; do
+    cp -R "$playground_bin_dir/$bundle.bundle" "$app_contents/Resources/"
+done
+
+info_plist="$app_contents/Info.plist"
+plutil -create xml1 "$info_plist"
+plutil -insert CFBundleDevelopmentRegion -string en "$info_plist"
+plutil -insert CFBundleExecutable -string FilesKitPlayground "$info_plist"
+plutil -insert CFBundleIdentifier -string dev.tukuyomi.FilesKitPlayground "$info_plist"
+plutil -insert CFBundleInfoDictionaryVersion -string 6.0 "$info_plist"
+plutil -insert CFBundleName -string "FilesKit Playground" "$info_plist"
+plutil -insert CFBundlePackageType -string APPL "$info_plist"
+plutil -insert CFBundleShortVersionString -string "$package_version" "$info_plist"
+plutil -insert CFBundleLocalizations -json '["en", "ja"]' "$info_plist"
+plutil -insert CFBundleVersion -string "$package_version" "$info_plist"
+plutil -insert LSMinimumSystemVersion -string 15.0 "$info_plist"
+plutil -insert NSHighResolutionCapable -bool true "$info_plist"
+plutil -insert NSPrincipalClass -string NSApplication "$info_plist"
+
+codesign --force --sign - "$app_bundle"
+echo "Built $app_bundle"

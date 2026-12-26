@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: MIT */
+
+"language.system" = "システム";
+"controls.dark" = "ダーク";
+"controls.reduceMotion" = "視差効果を減らす";
+"controls.fallback" = "macOS 15の見た目";
+"controls.language" = "言語";
+"part.browser" = "ファイルブラウザ";
+"part.browser.summary" = "このMacのフォルダを、アプリからの追加なしで表示します。変更はすべて一時的な見本フォルダに行われます。";
+"part.toolbar" = "ツールバーの編集";
+"part.toolbar.summary" = "ボタンをツールバーにドラッグして追加、並べ替えができます。配置は保存されます。";
+"part.additions" = "アプリからの追加";
+"part.additions.summary" = "「情報を見る」に1行、ツールバーの編集と右クリックメニューに「確認」、»メニューに「開始」と「停止」を追加しています。";
+"part.readOnly" = "読み取り専用";
+"part.readOnly.summary" = "一覧だけができるプロバイダです。ファイルは開いたりコピーしたりできますが、変更する操作は選べません。";
+"part.inMemory" = "Macに無いファイル";
+"part.inMemory.summary" = "サーバー上のファイルのように、メモリだけにあるファイルです。ゴミ箱、取り消す、Finder、クイックルックは使えず、ファイルはアプリが開きます。";
+"part.icons" = "アイコン";
+"part.icons.summary" = "2種類のアイコンです。ファイルとフォルダで別々に選べます。";
+"sample.root" = "Aurora";
+"sample.unavailable" = "見本フォルダを作れませんでした";
+"sample.ok" = "OK";
+"sample.notText" = "このファイルはテキストではありません。";
+"additions.fact" = "深さ";
+"additions.depth" = "%@階層下";
+"additions.depth.top" = "最上位";
+"additions.action" = "確認";
+"additions.checked" = "確認しました";
+"additions.start" = "開始";
+"additions.stop" = "停止";
+"icons.size" = "大きさ";
+"icons.color" = "カラー";
+"icons.simple" = "シンプル";
+"icons.folders" = "フォルダ";
+"icons.files" = "ファイル";
+"icons.code" = "コード";

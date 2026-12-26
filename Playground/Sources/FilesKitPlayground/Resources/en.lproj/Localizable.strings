@@ -1,0 +1,36 @@
+/* SPDX-License-Identifier: MIT */
+
+"language.system" = "System";
+"controls.dark" = "Dark";
+"controls.reduceMotion" = "Reduce Motion";
+"controls.fallback" = "macOS 15 look";
+"controls.language" = "Language";
+"part.browser" = "File Browser";
+"part.browser.summary" = "A folder on this Mac, with nothing added by the app. Every change here is made in a temporary sample folder.";
+"part.toolbar" = "Toolbar Editor";
+"part.toolbar.summary" = "Drag buttons onto the toolbar, rearrange them, or restore the default set. The layout is saved.";
+"part.additions" = "App Additions";
+"part.additions.summary" = "One line in Get Info, a Check action in Customize Toolbar and the right-click menu, and Start and Stop in the » menu.";
+"part.readOnly" = "Read-Only";
+"part.readOnly.summary" = "A provider that only lists. Files open and copy out; everything that would change them is dimmed.";
+"part.inMemory" = "Not on This Mac";
+"part.inMemory.summary" = "Files kept in memory, as a server's would be. No Trash, undo, Finder or Quick Look; the app opens files itself.";
+"part.icons" = "Icons";
+"part.icons.summary" = "The two icon styles. Settings can choose one for files and one for folders.";
+"sample.root" = "Aurora";
+"sample.unavailable" = "The sample folder could not be made";
+"sample.ok" = "OK";
+"sample.notText" = "This file is not text.";
+"additions.fact" = "Depth";
+"additions.depth" = "%@ folder(s) deep";
+"additions.depth.top" = "At the top";
+"additions.action" = "Check";
+"additions.checked" = "Checked";
+"additions.start" = "Start";
+"additions.stop" = "Stop";
+"icons.size" = "Size";
+"icons.color" = "Color";
+"icons.simple" = "Simple";
+"icons.folders" = "Folders";
+"icons.files" = "Files";
+"icons.code" = "Code";
