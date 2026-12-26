@@ -227,7 +227,11 @@ enum FilesUndoOperations {
     private static func managedURL(_ url: URL, root: URL, mustExist: Bool) throws -> URL {
         guard url.isFileURL else { throw FilesUndoError.outsideRoot }
         let root = try validatedRoot(root)
-        let candidate = url.standardizedFileURL
+        // The folder is standardized, not the entry: that drops `/private` only
+        // from paths that exist, and the entry may not exist yet.
+        let name = url.lastPathComponent
+        guard name != "..", name != "." else { throw FilesUndoError.outsideRoot }
+        let candidate = url.deletingLastPathComponent().standardizedFileURL.appendingPathComponent(name)
         guard isContained(candidate, by: root) else { throw FilesUndoError.outsideRoot }
 
         let components = Array(candidate.pathComponents.dropFirst(root.pathComponents.count))
