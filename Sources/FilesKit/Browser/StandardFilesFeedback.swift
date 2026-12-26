@@ -41,13 +41,10 @@ final class StandardFilesFeedback: FilesFeedback {
     func ask(_ prompt: FilesPrompt) async -> String? {
         guard let window else { return nil }
         let (alert, field) = alert(for: prompt)
-        async let response = alert.beginSheetModal(for: window)
-        // The field has an editor only once the alert is on screen.
-        await Task.yield()
-        if prompt.selectsBaseName {
-            field.currentEditor()?.selectedRange = Self.baseNameRange(of: prompt.defaultValue)
+        let response = await withCheckedContinuation { continuation in
+            alert.beginSheetModal(for: window) { continuation.resume(returning: $0) }
         }
-        guard await response == .alertFirstButtonReturn else { return nil }
+        guard response == .alertFirstButtonReturn else { return nil }
         return field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -83,7 +80,8 @@ final class StandardFilesFeedback: FilesFeedback {
         let alert = NSAlert()
         alert.messageText = prompt.title
         alert.informativeText = prompt.label
-        let field = NSTextField(string: prompt.defaultValue)
+        let field = prompt.selectsBaseName ? BaseNameField() : NSTextField()
+        field.stringValue = prompt.defaultValue
         field.placeholderString = prompt.placeholder
         field.setAccessibilityLabel(prompt.label)
         field.frame = NSRect(x: 0, y: 0, width: 260, height: 24)
@@ -102,6 +100,25 @@ final class StandardFilesFeedback: FilesFeedback {
     }
 }
 
+/// Selects the name without its extension each time it gets the focus. The system
+/// can focus the field again after the alert is up, which selects everything.
+private final class BaseNameField: NSTextField {
+    override func becomeFirstResponder() -> Bool {
+        guard super.becomeFirstResponder() else { return false }
+        selectBaseName()
+        return true
+    }
+
+    override func selectText(_ sender: Any?) {
+        super.selectText(sender)
+        selectBaseName()
+    }
+
+    private func selectBaseName() {
+        currentEditor()?.selectedRange = StandardFilesFeedback.baseNameRange(of: stringValue)
+    }
+}
+
 extension View {
     /// Gives `model` the standard alerts and notices while this view shows.
     func standardFilesFeedback(for model: FilesModel) -> some View {
@@ -116,7 +133,11 @@ private struct StandardFeedbackModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background {
-                WindowReader { window in feedback?.window = window }.id(feedback == nil)
+                WindowReader { window in
+                    // The reader this one replaces leaves the window last: its nil says nothing.
+                    if let window { feedback?.window = window }
+                }
+                .id(feedback == nil)
             }
             .overlay(alignment: .bottom) {
                 if let toast = feedback?.toast {

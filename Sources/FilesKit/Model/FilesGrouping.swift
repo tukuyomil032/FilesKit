@@ -4,7 +4,14 @@ import Foundation
 
 /// How the Files view sections a folder (icons, list and gallery).
 public enum FilesGrouping: String, CaseIterable, Identifiable, Sendable {
-    case none, kind, modified, size
+    /// Shows entries together without section headings.
+    case none
+    /// Groups entries by their built-in or app-defined kind.
+    case kind
+    /// Groups entries by how recently they were modified.
+    case modified
+    /// Groups files by size and keeps folders in their own section.
+    case size
 
     public var id: Self { self }
 

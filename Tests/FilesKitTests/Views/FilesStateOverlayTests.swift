@@ -7,14 +7,25 @@ import Testing
 @Suite("FilesStateOverlay")
 @MainActor
 struct FilesStateOverlayTests {
-    private func state(loading: Bool = false, items: Bool = true, visible: Bool = true, filtering: Bool = false)
-        -> FilesStateOverlay.State?
-    {
-        FilesStateOverlay.state(isLoading: loading, hasItems: items, hasVisibleRows: visible, isFiltering: filtering)
+    private func state(
+        listed: Bool = true, loading: Bool = false, items: Bool = true, visible: Bool = true, filtering: Bool = false
+    ) -> FilesStateOverlay.State? {
+        FilesStateOverlay.state(
+            hasListed: listed, isLoading: loading, hasItems: items, hasVisibleRows: visible, isFiltering: filtering)
     }
 
     @Test func aFirstLoadShowsTheSpinner() {
         #expect(state(loading: true, items: false, visible: false) == .loading)
+    }
+
+    /// "Folder is empty" flashed when a browser got another model.
+    @Test func nothingShowsBeforeTheFirstLoad() async {
+        #expect(state(listed: false, items: false, visible: false) == nil)
+
+        let model = TestModel.over(ListingOnlyProvider())
+        #expect(!model.hasListed)
+        await model.reload()
+        #expect(model.hasListed)
     }
 
     @Test func aReloadKeepsTheOldRowsWithoutASpinner() {

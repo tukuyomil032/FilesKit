@@ -124,6 +124,35 @@ struct FilesActionsUndoTests {
         #expect(message?.contains("シンボリックリンクを含むパスは操作できません。") == true)
     }
 
+    /// `standardizedFileURL` drops `/private` only from what exists, so a folder
+    /// in `/private/var` looked like another one than its missing entry.
+    @Test func undoWorksInTheTemporaryFolder() throws {
+        let files = FileManager.default
+        let made = files.temporaryDirectory.appendingPathComponent("FilesKitTests-\(UUID().uuidString)")
+        try files.createDirectory(at: made, withIntermediateDirectories: true)
+        defer { try? files.removeItem(at: made) }
+        // As LocalFileSystem gives it: with every symbolic link resolved.
+        let path = try #require(realpath(made.path, nil))
+        defer { free(path) }
+        let root = URL(fileURLWithPath: String(cString: path), isDirectory: true)
+        #expect(root.path.hasPrefix("/private/"))
+        let first = root.appendingPathComponent("first.txt")
+        let second = root.appendingPathComponent("second.txt")
+        try Data("contents".utf8).write(to: first)
+
+        try FilesUndoOperations.moveEntry(source: first, destination: second, root: root)
+        #expect(files.fileExists(atPath: second.path))
+        try FilesUndoOperations.createDirectory(at: root.appendingPathComponent("New Folder"), root: root)
+
+        #expect(throws: FilesUndoError.self) {
+            try FilesUndoOperations.createDirectory(at: root.appendingPathComponent(".."), root: root)
+        }
+        #expect(throws: FilesUndoError.self) {
+            try FilesUndoOperations.createDirectory(
+                at: root.deletingLastPathComponent().appendingPathComponent("beside"), root: root)
+        }
+    }
+
     @Test func restoreTrashItemReturnsTheCapturedEntryWithoutOverwriting() throws {
         let root = try temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }

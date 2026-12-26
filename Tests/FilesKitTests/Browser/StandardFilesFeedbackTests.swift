@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import AppKit
+import SwiftUI
 import Testing
 
 @testable import FilesKit
@@ -49,6 +50,65 @@ struct StandardFilesFeedbackTests {
     @Test func withoutAWindowNothingIsAskedOrDone() async {
         #expect(await feedback.ask(FilesConfirmation(title: "", confirmLabel: "")) == false)
         #expect(await feedback.ask(FilesPrompt(title: "", label: "", confirmLabel: "")) == nil)
+    }
+
+    @Test(arguments: [NSApplication.ModalResponse.alertFirstButtonReturn, .alertSecondButtonReturn])
+    func aPromptIsASheetThatReturnsItsText(response: NSApplication.ModalResponse) async throws {
+        let window = Self.hiddenWindow()
+        feedback.window = window
+        let answer = Task {
+            await feedback.ask(
+                FilesPrompt(
+                    title: "Rename", label: "Name", defaultValue: "a.yml", confirmLabel: "Rename",
+                    selectsBaseName: true))
+        }
+        for _ in 0..<1000 where window.attachedSheet == nil { try await Task.sleep(for: .milliseconds(10)) }
+        let sheet = try #require(window.attachedSheet)
+        try await Task.sleep(for: .milliseconds(50))
+        let editor = try #require(sheet.firstResponder as? NSTextView)
+        #expect(editor.selectedRange() == NSRange(location: 0, length: 1))
+        editor.insertText(" b", replacementRange: editor.selectedRange())
+        window.endSheet(sheet, returnCode: response)
+        #expect(await answer.value == (response == .alertFirstButtonReturn ? "b.yml" : nil))
+    }
+
+    /// The system can give the field its focus after the alert is up.
+    @Test func thePromptKeepsItsSelectionWhenTheFieldGetsTheFocusAgain() {
+        let (alert, field) = feedback.alert(
+            for: FilesPrompt(
+                title: "Rename", label: "Name", defaultValue: "a.yml", confirmLabel: "Rename", selectsBaseName: true))
+        alert.layout()
+        for _ in 0..<2 {
+            alert.window.makeFirstResponder(nil)
+            #expect(alert.window.makeFirstResponder(field))
+            #expect(field.currentEditor()?.selectedRange == NSRange(location: 0, length: 1))
+        }
+        field.selectText(nil)
+        #expect(field.currentEditor()?.selectedRange == NSRange(location: 0, length: 1))
+    }
+
+    /// Not on screen, so the test takes no focus.
+    private static func hiddenWindow() -> NSWindow {
+        let window = NSWindow(
+            contentRect: NSRect(x: 0, y: 0, width: 700, height: 400), styleMask: [.titled], backing: .buffered,
+            defer: false)
+        window.isReleasedWhenClosed = false
+        window.alphaValue = 0
+        return window
+    }
+
+    /// Without its window the browser would ask nothing, and Rename would do nothing.
+    @Test func aBrowserInAWindowKnowsIt() async throws {
+        let model = TestModel.over(ListingOnlyProvider())
+        let window = Self.hiddenWindow()
+        let content = NSHostingController(rootView: FilesBrowser(model: model))
+        content.sceneBridgingOptions = [.all]
+        window.contentViewController = content
+        window.layoutIfNeeded()
+        // Long enough for the views to settle: the window was forgotten again after a moment.
+        try await Task.sleep(for: .milliseconds(300))
+        let standard = try #require(model.standardFeedback)
+        #expect(standard.window === window)
     }
 
     @Test func theAppsOwnFeedbackComesFirst() throws {

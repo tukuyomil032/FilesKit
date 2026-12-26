@@ -1,0 +1,80 @@
+{
+  "module": "FilesKit",
+  "pages": [
+    {
+      "page": "embedding",
+      "title": "Embedding the browser",
+      "files": [
+        "FilesBrowser.swift",
+        "FilesModel.swift"
+      ]
+    },
+    {
+      "page": "views",
+      "title": "Views and navigation",
+      "files": [
+        "FilesViewMode.swift",
+        "FilesGrouping.swift",
+        "FilesModel+Selection.swift",
+        "FilesQuickLook.swift"
+      ]
+    },
+    {
+      "page": "customization",
+      "title": "Toolbar, menus, opening, and icons",
+      "files": [
+        "FilesConfiguration.swift",
+        "FilesExtensions.swift",
+        "FileIconStyle.swift",
+        "FileIconView.swift",
+        "FilesIconResolver.swift"
+      ]
+    },
+    {
+      "page": "feedback",
+      "title": "Notices, confirmations, and progress",
+      "files": [
+        "FilesFeedback.swift"
+      ]
+    },
+    {
+      "page": "preferences",
+      "title": "Preferences and language",
+      "files": [
+        "FilesPreferences.swift"
+      ]
+    },
+    {
+      "page": "file-sources",
+      "title": "File sources",
+      "files": [
+        "FileSystemProvider.swift",
+        "FileEntry.swift",
+        "LocalFileSystem.swift",
+        "LocalFileSystemCopy.swift",
+        "LocalFileSystemArchive.swift"
+      ]
+    },
+    {
+      "page": "operations",
+      "title": "File operations and errors",
+      "files": [
+        "FilesActions.swift",
+        "FilesActions+Undo.swift",
+        "FilesActions+Clipboard.swift",
+        "FilesError.swift"
+      ]
+    },
+    {
+      "page": "shortcuts",
+      "title": "Commands and shortcuts",
+      "files": [
+        "FilesCommands.swift"
+      ]
+    }
+  ],
+  "image_limits": {
+    "file_bytes": 1000000,
+    "total_bytes": 15000000
+  }
+}

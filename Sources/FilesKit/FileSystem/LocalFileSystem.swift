@@ -5,11 +5,13 @@ import Dispatch
 import Foundation
 import Synchronization
 
+/// A writable provider for one local folder, with paths kept inside that root.
 public final class LocalFileSystem: WritableFileSystem {
     private let paths: LocalFileSystemPath
     private let queue = DispatchQueue(label: "FilesKit.LocalFileSystem", qos: .userInitiated, attributes: .concurrent)
     let limits: Limits
 
+    /// Opens an existing local folder as the provider's root.
     public convenience init(root: URL) throws {
         try self.init(root: root, limits: Limits())
     }
@@ -68,6 +70,7 @@ public final class LocalFileSystem: WritableFileSystem {
         }
     }
 
+    /// Creates a new file or folder with `name` inside `folder`.
     public func create(_ name: String, in folder: String, isDirectory: Bool) async throws {
         try await perform(mutation: true) { _ in
             let name = try LocalName.validate(name)
@@ -100,6 +103,7 @@ public final class LocalFileSystem: WritableFileSystem {
         }
     }
 
+    /// Moves the listed root-relative paths into the root-relative destination folder.
     public func move(_ paths: [String], to folder: String) async throws {
         try await perform(mutation: true) { cancellation in
             if paths.isEmpty { return }

@@ -4,7 +4,14 @@ import Foundation
 
 /// How the Files view lays out a folder, as in Finder (⌘1–⌘4).
 public enum FilesViewMode: String, CaseIterable, Identifiable, Sendable {
-    case icons, list, columns, gallery
+    /// Shows entries as resizable icon tiles.
+    case icons
+    /// Shows entries in sortable rows.
+    case list
+    /// Shows each folder level in its own column.
+    case columns
+    /// Shows a focused preview above a strip of entries.
+    case gallery
 
     public var id: Self { self }
 

@@ -26,11 +26,13 @@ public protocol FileSystemProvider: Sendable {
 /// A provider whose entries can be changed. Nothing here ever replaces an
 /// existing entry: a taken name throws `FilesError.Code.alreadyExists`.
 public protocol WritableFileSystem: FileSystemProvider {
+    /// Creates a new file or folder with `name` inside `folder`.
     func create(_ name: String, in folder: String, isDirectory: Bool) async throws
 
     /// Renames in place. Changing only the case of a name is allowed.
     func rename(_ path: String, to name: String) async throws
 
+    /// Moves the listed root-relative paths into the root-relative destination folder.
     func move(_ paths: [String], to folder: String) async throws
 
     /// Copies entries next to themselves and returns the new names, in order.

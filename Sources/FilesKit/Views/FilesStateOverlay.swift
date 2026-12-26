@@ -11,8 +11,8 @@ struct FilesStateOverlay: View {
     var body: some View {
         ZStack {
             switch Self.state(
-                isLoading: model.isLoading, hasItems: !model.items.isEmpty, hasVisibleRows: !model.visibleRows.isEmpty,
-                isFiltering: !model.filter.isEmpty)
+                hasListed: model.hasListed, isLoading: model.isLoading, hasItems: !model.items.isEmpty,
+                hasVisibleRows: !model.visibleRows.isEmpty, isFiltering: !model.filter.isEmpty)
             {
             case .loading:
                 ProgressView(model.strings("files.loading"))
@@ -44,10 +44,13 @@ struct FilesStateOverlay: View {
     enum State: Equatable { case loading, emptyFolder, noMatches }
 
     /// The spinner only while a first load has nothing yet (a reload keeps
-    /// the old rows); empty or no-match once loaded; nil when rows show.
-    nonisolated static func state(isLoading: Bool, hasItems: Bool, hasVisibleRows: Bool, isFiltering: Bool) -> State? {
+    /// the old rows); empty or no-match once loaded; nil when rows show, and
+    /// before the first load starts: nothing is known about the folder then.
+    nonisolated static func state(
+        hasListed: Bool, isLoading: Bool, hasItems: Bool, hasVisibleRows: Bool, isFiltering: Bool
+    ) -> State? {
         if isLoading && !hasItems { return .loading }
-        guard !hasVisibleRows, !isLoading else { return nil }
+        guard hasListed, !hasVisibleRows, !isLoading else { return nil }
         return isFiltering ? .noMatches : .emptyFolder
     }
 }

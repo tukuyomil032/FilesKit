@@ -8,13 +8,14 @@ import Observation
 /// filter and the running action. Keep one per root, outside the view, so the
 /// toolbar and the view share it.
 ///
-/// What it can do follows from the provider: changes need a `WritableFileSystem`,
-/// zip files an `ArchivingFileSystem`, and the Trash, undo, Finder and sharing
-/// need entries with a `localURL`.
+/// `WritableFileSystem` adds file changes, and `ArchivingFileSystem` adds zip creation and extraction.
+/// Trash, undo, Finder, sharing and Open With need entries with a `localURL`.
 @MainActor
 @Observable
 public final class FilesModel {
+    /// The source of the entries shown by this model.
     public let provider: any FileSystemProvider
+    /// The root labels, preferences and app-specific behavior for this browser.
     public let configuration: FilesConfiguration
     let strings: FilesStrings
     /// How actions report errors and ask for names and confirmations. Nil uses
@@ -29,9 +30,12 @@ public final class FilesModel {
 
     /// Folders below the root.
     public private(set) var path: [String] = []
+    /// Entries from the last successful listing; empty before the first listing.
     public private(set) var items: [FileEntry] = []
+    /// Whether a folder listing is in progress.
     public private(set) var isLoading = false
     private(set) var folderSizes: [String: FolderSize] = [:]
+    /// The selected entry names in the current folder; empty until the user selects entries.
     public var selection: Set<String> = []
     /// The item a ⇧-click or an arrow key starts from.
     @ObservationIgnored var selectionAnchor: String?
@@ -41,8 +45,11 @@ public final class FilesModel {
 
     private(set) var backStack: [[String]] = []
     private(set) var forwardStack: [[String]] = []
+    /// Text used to filter the current folder's entries by name; empty by default.
     public var filter = ""
+    /// Whether the search field is expanded for editing; false by default.
     public var isFiltering = false
+    /// Whether dot-prefixed entries are shown; false by default and saved in preferences.
     public var showsHidden: Bool {
         didSet {
             guard showsHidden != oldValue else { return }
@@ -67,6 +74,7 @@ public final class FilesModel {
                 viewMode, preferences: configuration.preferences, rootID: configuration.rootID, folder: currentPath)
         }
     }
+    /// How the icon, list and gallery views divide entries into sections; saved in preferences.
     public var grouping: FilesGrouping {
         didSet {
             let preferences = configuration.preferences
@@ -100,8 +108,10 @@ public final class FilesModel {
     public var activity: FileActivity?
     /// The entry whose ⌘I info popover is open.
     public var infoTarget: String?
+    /// Whether a file action is currently running.
     public var isBusy: Bool { activity?.state == .running }
 
+    /// The undo stack used for reversible file actions.
     @ObservationIgnored public let undoManager = UndoManager()
 
     private var sizeTask: Task<Void, Never>?
@@ -109,11 +119,12 @@ public final class FilesModel {
 
     /// Whether the provider can change entries.
     public var canWrite: Bool { provider is any WritableFileSystem }
-    /// Whether the provider can make and open zip files.
+    /// Whether the provider can create and extract zip archives.
     public var canArchive: Bool { provider is any ArchivingFileSystem }
     /// Whether entries are files on this Mac.
     public private(set) var hasLocalFiles: Bool
 
+    /// Creates a model with the provider and configuration for one root.
     public init(provider: any FileSystemProvider, configuration: FilesConfiguration) {
         self.provider = provider
         self.configuration = configuration
@@ -185,6 +196,7 @@ public final class FilesModel {
         }
     }
 
+    /// The current folder path below the root, with components separated by `/`; empty at the root.
     public var currentPath: String { path.joined(separator: "/") }
 
     /// The path below the root of an entry of the current folder.
@@ -211,8 +223,9 @@ public final class FilesModel {
             backStack.append(path)
             forwardStack = []
         }
-        // The folder being left stays on screen as a column: keep its rows.
-        columnListings[currentPath] = columnRows(items)
+        // The folder being left stays on screen as a column: keep its rows. Left
+        // before it was listed, `items` is not its rows, and the column loads them.
+        if itemsPath == path { columnListings[currentPath] = columnRows(items) }
         columnListings[newPath.joined(separator: "/")] = nil
         selection = []
         infoTarget = nil
@@ -226,6 +239,12 @@ public final class FilesModel {
     }
 
     @ObservationIgnored private var isOpeningFolder = false
+    /// The folder `items` lists; nil before the first listing and after a failed one.
+    @ObservationIgnored private var itemsPath: [String]?
+    /// Whether a listing has ended, well or not.
+    private(set) var hasListed = false
+    /// Reloads under way; they can overlap.
+    @ObservationIgnored private var reloads = 0
 
     /// A column's rows: hidden files as set, folders first, then by name.
     func columnRows(_ rows: [FileEntry]) -> [FileEntry] {
@@ -243,17 +262,20 @@ public final class FilesModel {
         columnListings[key] = columnRows(listed)
     }
 
+    /// Opens the parent folder when the current folder is below the root.
     public func goUp() {
         guard !path.isEmpty else { return }
         navigate(to: Array(path.dropLast()))
     }
 
+    /// Opens the previous folder in navigation history, when one is available.
     public func goBack() {
         guard let previous = backStack.popLast() else { return }
         forwardStack.append(path)
         navigate(to: previous, recordHistory: false)
     }
 
+    /// Opens the next folder in navigation history, when one is available.
     public func goForward() {
         guard let next = forwardStack.popLast() else { return }
         backStack.append(path)
@@ -277,13 +299,19 @@ public final class FilesModel {
     /// Lists the folder. Folder sizes are measured afterwards in the background,
     /// so actions never wait for them.
     public func reload() async {
+        reloads += 1
         isLoading = true
-        defer { isLoading = false }
+        defer {
+            reloads -= 1
+            isLoading = reloads > 0
+        }
         let listedPath = path
         do {
             let rows = try await provider.list(listedPath.joined(separator: "/"))
             guard listedPath == path else { return }
             items = rows
+            itemsPath = listedPath
+            hasListed = true
             // The root can appear or go away while the app runs.
             let isLocal = (try? provider.localURL("")) != nil
             if hasLocalFiles != isLocal { hasLocalFiles = isLocal }
@@ -296,6 +324,8 @@ public final class FilesModel {
         } catch {
             guard listedPath == path else { return }
             items = []
+            itemsPath = nil
+            hasListed = true
             messages?.show(FilesToast(.error, strings("files.toast.loadFailed")))
             return
         }
@@ -390,11 +420,15 @@ struct MoveRequest: Identifiable {
 
 /// A running or finished action, shown next to the entry it acts on.
 public struct FileActivity: Equatable {
+    /// Whether an action is still running or has just finished.
     public enum State: Equatable {
+        /// The action has not finished yet.
         case running
+        /// The action succeeded and its result is being shown.
         case done
     }
 
+    /// Where the activity popover is attached.
     public enum Anchor: Equatable {
         /// The row with this name in the current folder.
         case row(String)
@@ -402,11 +436,16 @@ public struct FileActivity: Equatable {
         case folder
     }
 
+    /// A unique identity for this activity instance.
     public let id = UUID()
+    /// The row or folder where the activity is shown.
     public var anchor: Anchor
+    /// The status text shown in the popover.
     public var message: String
+    /// Whether the action is still running.
     public var state: State
 
+    /// Creates an activity with its anchor, status text and state.
     public init(anchor: Anchor, message: String, state: State) {
         self.anchor = anchor
         self.message = message

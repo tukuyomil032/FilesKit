@@ -16,6 +16,7 @@ public struct FilesBrowser: View {
     /// Tells this browser from another one of the same model.
     @State private var id = UUID()
 
+    /// Creates a browser backed by `model`; keep that model alive outside this view.
     public init(model: FilesModel) {
         self.model = model
     }
