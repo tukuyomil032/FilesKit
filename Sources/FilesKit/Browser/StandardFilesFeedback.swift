@@ -41,13 +41,14 @@ final class StandardFilesFeedback: FilesFeedback {
     func ask(_ prompt: FilesPrompt) async -> String? {
         guard let window else { return nil }
         let (alert, field) = alert(for: prompt)
-        async let response = alert.beginSheetModal(for: window)
-        // The field has an editor only once the alert is on screen.
-        await Task.yield()
-        if prompt.selectsBaseName {
-            field.currentEditor()?.selectedRange = Self.baseNameRange(of: prompt.defaultValue)
+        let response = await withCheckedContinuation { continuation in
+            alert.beginSheetModal(for: window) { continuation.resume(returning: $0) }
+            // The field has an editor only once the alert is on screen.
+            if prompt.selectsBaseName {
+                field.currentEditor()?.selectedRange = Self.baseNameRange(of: prompt.defaultValue)
+            }
         }
-        guard await response == .alertFirstButtonReturn else { return nil }
+        guard response == .alertFirstButtonReturn else { return nil }
         return field.stringValue.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 

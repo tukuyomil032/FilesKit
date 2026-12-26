@@ -52,6 +52,26 @@ struct StandardFilesFeedbackTests {
         #expect(await feedback.ask(FilesPrompt(title: "", label: "", confirmLabel: "")) == nil)
     }
 
+    @Test(arguments: [NSApplication.ModalResponse.alertFirstButtonReturn, .alertSecondButtonReturn])
+    func aPromptIsASheetThatReturnsItsText(response: NSApplication.ModalResponse) async throws {
+        let window = Self.hiddenWindow()
+        feedback.window = window
+        let answer = Task {
+            await feedback.ask(
+                FilesPrompt(
+                    title: "Rename", label: "Name", defaultValue: "a.yml", confirmLabel: "Rename",
+                    selectsBaseName: true))
+        }
+        for _ in 0..<1000 where window.attachedSheet == nil { try await Task.sleep(for: .milliseconds(10)) }
+        let sheet = try #require(window.attachedSheet)
+        try await Task.sleep(for: .milliseconds(50))
+        let editor = try #require(sheet.firstResponder as? NSTextView)
+        #expect(editor.selectedRange() == NSRange(location: 0, length: 1))
+        editor.insertText(" b", replacementRange: editor.selectedRange())
+        window.endSheet(sheet, returnCode: response)
+        #expect(await answer.value == (response == .alertFirstButtonReturn ? "b.yml" : nil))
+    }
+
     /// Not on screen, so the test takes no focus.
     private static func hiddenWindow() -> NSWindow {
         let window = NSWindow(
