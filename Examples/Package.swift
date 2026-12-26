@@ -12,7 +12,7 @@ let package = Package(
     dependencies: [
         .package(name: "FilesKit", path: ".."),
         // To play a drag in the films; the examples themselves do not need it.
-        .package(url: "https://github.com/tukuyomil032/GlassKit.git", .upToNextMinor(from: "0.2.1")),
+        .package(url: "https://github.com/tukuyomil032/GlassKit.git", .upToNextMinor(from: "0.2.2")),
     ],
     targets: [
         .executableTarget(

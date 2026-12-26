@@ -26,7 +26,7 @@ Xcodeで **File → Add Package Dependencies…** を開き、`https://github.co
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/tukuyomil032/FilesKit.git", .upToNextMinor(from: "0.1.0")),
+    .package(url: "https://github.com/tukuyomil032/FilesKit.git", .upToNextMinor(from: "0.1.1")),
 ],
 targets: [
     .target(
