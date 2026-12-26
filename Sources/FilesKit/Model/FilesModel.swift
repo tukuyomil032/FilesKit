@@ -241,6 +241,8 @@ public final class FilesModel {
     @ObservationIgnored private var isOpeningFolder = false
     /// The folder `items` lists; nil before the first listing and after a failed one.
     @ObservationIgnored private var itemsPath: [String]?
+    /// Whether a listing has ended, well or not.
+    private(set) var hasListed = false
     /// Reloads under way; they can overlap.
     @ObservationIgnored private var reloads = 0
 
@@ -309,6 +311,7 @@ public final class FilesModel {
             guard listedPath == path else { return }
             items = rows
             itemsPath = listedPath
+            hasListed = true
             // The root can appear or go away while the app runs.
             let isLocal = (try? provider.localURL("")) != nil
             if hasLocalFiles != isLocal { hasLocalFiles = isLocal }
@@ -322,6 +325,7 @@ public final class FilesModel {
             guard listedPath == path else { return }
             items = []
             itemsPath = nil
+            hasListed = true
             messages?.show(FilesToast(.error, strings("files.toast.loadFailed")))
             return
         }
