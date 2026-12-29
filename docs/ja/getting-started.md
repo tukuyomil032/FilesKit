@@ -23,7 +23,7 @@ https://github.com/tukuyomil032/FilesKit.git
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/tukuyomil032/FilesKit.git", .upToNextMinor(from: "0.1.1"))
+    .package(url: "https://github.com/tukuyomil032/FilesKit.git", .upToNextMinor(from: "0.1.2"))
 ],
 targets: [
     .executableTarget(
