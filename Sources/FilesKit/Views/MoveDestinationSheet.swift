@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 
+import GlassKit
 import SwiftUI
 
 /// Chooses where entries move to by browsing folders instead of typing a
@@ -67,7 +68,9 @@ struct MoveDestinationSheet: View {
                 }
                 .keyboardShortcut(.defaultAction)
                 .disabled(isCurrentLocation || isInsideMoved(browsedPath))
+                .glassButtonStyle(prominent: true)
             }
+            .glassButtonStyle()
         }
         .padding(20)
         .frame(width: 460, height: 420)
