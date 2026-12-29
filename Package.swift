@@ -11,7 +11,7 @@ let package = Package(
         .library(name: "FilesKit", targets: ["FilesKit"])
     ],
     dependencies: [
-        .package(url: "https://github.com/tukuyomil032/GlassKit.git", .upToNextMinor(from: "0.2.2"))
+        .package(url: "https://github.com/tukuyomil032/GlassKit.git", .upToNextMinor(from: "0.2.3"))
     ],
     targets: [
         .target(

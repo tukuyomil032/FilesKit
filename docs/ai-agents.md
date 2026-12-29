@@ -48,7 +48,7 @@ Replace the parts in angle brackets.
 ### Add a file browser to an app
 
 ```text
-Add the Swift package https://github.com/tukuyomil032/FilesKit.git (from 0.1.1, up to the next minor version) to this app.
+Add the Swift package https://github.com/tukuyomil032/FilesKit.git (from 0.1.2, up to the next minor version) to this app.
 Read docs/getting-started.md and docs/good-and-bad.md in that repository first.
 Show <the project folder> in <the main window>, with the menu commands.
 If the app is sandboxed, let the user choose the folder and keep the access as in docs/guides/embedding.md.
