@@ -48,7 +48,7 @@ Claude CodeやCodexなど、コードを書くAIエージェント向けの規�
 ### アプリにファイルブラウザを入れる
 
 ```text
-このアプリに、Swiftパッケージ https://github.com/tukuyomil032/FilesKit.git （0.1.2以降、次のマイナーバージョンの手前まで）を追加してください。
+このアプリに、Swiftパッケージ https://github.com/tukuyomil032/FilesKit.git （0.1.3以降、次のマイナーバージョンの手前まで）を追加してください。
 先に、そのリポジトリの docs/getting-started.md と docs/good-and-bad.md を読んでください。
 <メインウィンドウ>に<プロジェクトのフォルダ>を表示し、メニューのコマンドも付けてください。
 サンドボックスのアプリなら、docs/guides/embedding.md のとおりに、フォルダを選んでもらってアクセス権を持ち続けてください。
