@@ -135,10 +135,11 @@ struct FilesIconGridView: View {
         } action: {
             frames[row.name] = $0
         }
-        .onTapGesture(count: 2) { model.open(row.name) }
-        .onTapGesture {
+        .fileClicks {
             isFocused = true
             model.click(row.name)
+        } open: {
+            model.open(row.name)
         }
         .contextMenu {
             FilesContextMenu(model: model, names: FilesContextMenu.names(for: row.name, selection: model.selection))

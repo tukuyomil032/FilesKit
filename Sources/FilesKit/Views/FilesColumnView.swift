@@ -112,14 +112,13 @@ struct FilesColumnView: View {
         )
         .opacity(row.isHidden ? 0.55 : 1)
         .contentShape(Rectangle())
-        .onTapGesture(count: 2) {
+        .fileClicks {
+            isFocused = true
+            choose(row, in: folder, isCurrent: isCurrent)
+        } open: {
             guard !row.isDirectory else { return }
             if !isCurrent { model.navigate(to: folder) }
             model.open(row.name)
-        }
-        .onTapGesture {
-            isFocused = true
-            choose(row, in: folder, isCurrent: isCurrent)
         }
         .contextMenu {
             if isCurrent {
