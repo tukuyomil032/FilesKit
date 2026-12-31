@@ -102,10 +102,11 @@ struct FilesGalleryView: View {
             )
             .opacity(row.isHidden ? 0.55 : 1)
             .contentShape(Rectangle())
-            .onTapGesture(count: 2) { model.open(row.name) }
-            .onTapGesture {
+            .fileClicks {
                 isFocused = true
                 model.click(row.name)
+            } open: {
+                model.open(row.name)
             }
             .contextMenu {
                 FilesContextMenu(model: model, names: FilesContextMenu.names(for: row.name, selection: model.selection))
